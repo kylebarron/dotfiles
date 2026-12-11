@@ -1,53 +1,88 @@
-eval red=$fg[red]
-eval green=$fg[green]
-eval yellow=$fg[yellow]
-eval blue=$fg[blue]
-eval magenta=$fg[magenta]
-eval cyan=$fg[cyan]
-eval white=$fg[white]
-eval grey=$fg[grey]
+# materialshell: a two-line prompt.
+#
+#   kyle at kyle-desktop in ~/kb/home_tech on main ✗          ⬆ [1d3f05d2]  10:47
+#   >
+#
+# Each time zsh draws the prompt, it cuts the path from the left to the columns
+# that line 1 has free, so the path follows the terminal width. Below 100
+# columns, line 1 leaves out "kyle at kyle-desktop in".
 
-PROMPT='$(_user_host)${_current_dir}$(git_prompt_info)
-%{$white%}>%{$reset_color%} '
-PROMPT2='%{$grey%}◀%{$reset_color%} '
-RPROMPT='$(_vi_status)%{$(echotc UP 1)%}$(git_remote_status) $(git_prompt_short_sha) ${_return_status} %{$white%}%T%{$(echotc DO 1)%}%{$reset_color%}'
+autoload -Uz add-zsh-hook
 
-# Trim long paths:
-# https://github.com/wesbos/Cobalt2-iterm/issues/15
-local _current_dir="%{$green%}%{%$(( $COLUMNS - 51 ))<...<%0~%<<%}%{$reset_color%} "
-# local _current_dir="%{$green%}${${:-/${(j:/:)${(M)${(s:/:)${(D)PWD:h}}#(|.)[^.]}}/${PWD:t}}//\/~/\~}%{$reset_color%} "
-local _return_status="%{$red%}%(?..×)%{$reset_color%}"
+# Escape sequences that move the cursor up and down one line, to draw RPROMPT
+# on line 1.
+typeset -g _materialshell_up=$'\e[1A' _materialshell_down=$'\e[1B'
 
-function _user_host() {
-  echo "%{$red%}%n%{$reset_color%}%{$white%} at %{$yellow%}%m%{$reset_color%} %{$white%}in "
-}
+# Start of line 1: "kyle at kyle-desktop in ".
+typeset -g _materialshell_user_host='%F{red}%n%F{white} at %F{yellow}%m%F{white} in '
 
-function _vi_status() {
-  if {echo $fpath | grep -q "plugins/vi-mode"}; then
-    echo "$(vi_mode_prompt_info)"
+# Git part of line 1 after the path, such as " on main ✗".
+typeset -g _materialshell_git_left=""
+
+# Git part of the right side of line 1, such as "⬆ [1d3f05d2]".
+typeset -g _materialshell_git_right=""
+
+# Columns that line 1 keeps free after the path.
+typeset -gi _materialshell_reserve=0
+
+# Reads the git status of the current directory, and sets the git parts of
+# line 1 and the columns to keep free after the path.
+function _materialshell_precmd() {
+  local output line branch="" sha="" mark="%F{green}✔" remote=""
+  local -i ahead=0 behind=0 left_width=0 right_width=1
+
+  _materialshell_git_left=""
+
+  if output=$(command git --no-optional-locks status --porcelain=v2 --branch 2>/dev/null); then
+    for line in "${(@f)output}"; do
+      case $line in
+        # The commit, or "(initial)" before the first commit.
+        ('# branch.oid '*) sha=${line#\# branch.oid } ;;
+        # The branch, or "(detached)".
+        ('# branch.head '*) branch=${line#\# branch.head } ;;
+        # Commits ahead of and behind the upstream branch, as "+1 -0".
+        ('# branch.ab '*)
+          ahead=${${line#\# branch.ab +}%% *}
+          behind=${line##* -}
+          ;;
+        # Another header.
+        ('#'*) ;;
+        # A changed or untracked file: the first one is enough.
+        (*) mark="%F{red}✗"; break ;;
+      esac
+    done
+
+    _materialshell_git_left=" %F{white}on %F{blue}${branch//\%/%%} ${mark}%f"
+    left_width=$(( ${#branch} + 6 ))
+
+    if (( ahead && behind )); then
+      remote="%F{yellow}⬌%f"
+    elif (( ahead )); then
+      remote="%F{green}⬆%f"
+    elif (( behind )); then
+      remote="%F{red}⬇%f"
+    fi
+    (( ahead || behind )) && right_width+=1
+
+    if [[ $sha == '(initial)' ]]; then
+      sha=""
+    else
+      sha="[%F{yellow}${sha[1,8]}%f]"
+      right_width+=10
+    fi
   fi
+
+  _materialshell_git_right="${remote} ${sha}"
+
+  # The git parts, " × HH:MM", one column of RPROMPT indent and one of gap.
+  _materialshell_reserve=$(( left_width + right_width + 8 + 2 ))
 }
+add-zsh-hook precmd _materialshell_precmd
 
-if [[ $USER == "root" ]]; then
-  CARETCOLOR="$red"
-else
-  CARETCOLOR="$white"
-fi
-
-MODE_INDICATOR="%{_bold$yellow%}❮%{$reset_color%}%{$yellow%}❮❮%{$reset_color%}"
-
-ZSH_THEME_GIT_PROMPT_PREFIX="%{$white%}on %{$blue%}"
-ZSH_THEME_GIT_PROMPT_SUFFIX="%{$reset_color%} "
-
-ZSH_THEME_GIT_PROMPT_DIRTY=" %{$red%}✗%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_CLEAN=" %{$green%}✔%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_BEHIND_REMOTE="%{$red%}⬇%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_AHEAD_REMOTE="%{$green%}⬆%{$reset_color%}"
-ZSH_THEME_GIT_PROMPT_DIVERGED_REMOTE="%{$yellow%}⬌%{$reset_color%}"
-
-# Format for git_prompt_long_sha() and git_prompt_short_sha()
-ZSH_THEME_GIT_PROMPT_SHA_BEFORE="%{$reset_color%}[%{$yellow%}"
-ZSH_THEME_GIT_PROMPT_SHA_AFTER="%{$reset_color%}]"
+PROMPT='${${(M)COLUMNS:#<100->}:+$_materialshell_user_host}%F{green}%-${_materialshell_reserve}<...<%~%<<%f${_materialshell_git_left}
+%F{white}>%f '
+PROMPT2='◀ '
+RPROMPT='%{${_materialshell_up}%}${_materialshell_git_right} %F{red}%(?..×)%f %F{white}%T%f%{${_materialshell_down}%}'
 
 # LS colors, made with http://geoff.greer.fm/lscolors/
 export LSCOLORS="exfxcxdxbxegedabagacad"
