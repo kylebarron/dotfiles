@@ -4,15 +4,20 @@
 # https://stackoverflow.com/questions/59895/getting-the-source-directory-of-a-bash-script-from-within
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
-# Copy ZSH material theme and .zshrc
-mkdir $DIR/zsh
-cp ~/.zshrc $DIR/zsh/zshrc_$(hostname)
-cp ~/.oh-my-zsh/themes/materialshell.zsh-theme $DIR/zsh/
+# Copy ZSH material theme, .zshrc and .zshenv
+mkdir -p "$DIR/zsh"
+cp ~/.zshrc "$DIR/zsh/zshrc_desktop"
+cp ~/.zshenv "$DIR/zsh/zshenv"
+cp ~/.oh-my-zsh/themes/materialshell.zsh-theme "$DIR/zsh/"
 
 # Copy .gitconfig
-mkdir $DIR/git
-cp ~/.gitconfig $DIR/git/gitconfig_$(hostname)
+mkdir -p "$DIR/git"
+cp ~/.gitconfig "$DIR/git/gitconfig"
 
-# Copy tmux config
-mkdir $DIR/tmux
-cp ~/.tmux.conf $DIR/tmux/tmux.conf
+# Copy the tmux settings for oh-my-tmux (https://github.com/gpakosz/.tmux)
+mkdir -p "$DIR/tmux"
+cp ~/.tmux.conf.local "$DIR/tmux/tmux.conf.local"
+
+# Copy micro settings
+mkdir -p "$DIR/micro"
+cp ~/.config/micro/settings.json ~/.config/micro/bindings.json "$DIR/micro/"
