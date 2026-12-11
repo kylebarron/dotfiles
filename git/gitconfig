@@ -18,6 +18,11 @@
     cl      = clone
     ls      = ls-files
 
+    # https://stackoverflow.com/a/67672350
+    main-branch = !git symbolic-ref refs/remotes/origin/HEAD | cut -d'/' -f4
+    com = "!f(){ git checkout $(git main-branch) $@;}; f"
+    mergem = "!f(){ git merge $(git main-branch) $@;}; f"
+
     undo    = checkout --
     unstage = reset HEAD --
     pusha   = push -u origin --all
@@ -46,7 +51,8 @@
 	cmd = git-nbdifftool diff \"$LOCAL\" \"$REMOTE\" \"$BASE\"
 [difftool]
 	prompt = false
-[mergetool "nbdime"]
-	cmd = git-nbmergetool merge \"$BASE\" \"$LOCAL\" \"$REMOTE\" \"$MERGED\"
-[mergetool]
-	prompt = false
+
+[includeIf "gitdir:/mnt/nvme/projects/github/"]
+	path = ~/.gitconfig-developmentseed
+[includeIf "gitdir:/mnt/nvme/projects/github/kylebarron/"]
+	path = ~/.gitconfig-personal

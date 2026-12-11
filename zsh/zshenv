@@ -1,0 +1,10 @@
+. "$HOME/.cargo/env"
+export MOSH_SERVER_NETWORK_TMOUT=604800
+
+if [[ -d /mnt/nvme/cache/uv ]]; then
+    export UV_CACHE_DIR=/mnt/nvme/cache/uv;
+fi
+
+if [[ -d /mnt/nvme/agentsview ]]; then
+    export AGENTSVIEW_DATA_DIR=/mnt/nvme/agentsview;
+fi
