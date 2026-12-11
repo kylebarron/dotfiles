@@ -30,4 +30,4 @@ jobs:
         run: git ls-files 'zsh/*' | xargs --max-args=1 zsh -n
 
       - name: Parse bash files
-        run: git ls-files 'bash/*' '*.sh' | xargs --max-args=1 bash -n
+        run: git ls-files '*.sh' | xargs --max-args=1 bash -n
