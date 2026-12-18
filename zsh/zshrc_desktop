@@ -174,12 +174,6 @@ alias normal-dp=dp-normal
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
-if (( $+commands[pandoc] )); then
-    autoload bashcompinit
-    bashcompinit
-    eval "$(pandoc --bash-completion)"
-fi
-
 fpath+=${ZDOTDIR:-~}/.zsh_functions
 eval "$("$HOME/.local/bin/mise" activate zsh)"
 
