@@ -52,7 +52,7 @@
 [difftool]
 	prompt = false
 
-[includeIf "gitdir:/mnt/nvme/projects/github/"]
-	path = ~/.gitconfig-developmentseed
-[includeIf "gitdir:/mnt/nvme/projects/github/kylebarron/"]
-	path = ~/.gitconfig-personal
+# Settings for this machine only, such as `includeIf` rules for each account.
+# Keep this last, so that it can override the settings above.
+[include]
+	path = ~/.gitconfig.local
