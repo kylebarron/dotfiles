@@ -182,8 +182,6 @@ autoload bashcompinit
 bashcompinit
 eval "$(pandoc --bash-completion)"
 
-export PYENV_ROOT="$HOME/.pyenv"
-export PATH="$PYENV_ROOT/bin:$PATH"
 fpath+=${ZDOTDIR:-~}/.zsh_functions
 eval "$("$HOME/.local/bin/mise" activate zsh)"
 
