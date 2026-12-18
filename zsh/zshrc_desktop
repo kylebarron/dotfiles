@@ -129,7 +129,10 @@ function update_display() {
 }
 
 # Other shortcuts
-alias clip="xclip -sel clip"
+# Copy stdin to the clipboard of the terminal client (OSC 52)
+function clip() {
+    printf '\e]52;c;%s\a' "$(base64 -w0)" > /dev/tty
+}
 
 alias gpg=gpg2
 eval "$(hub alias -s)"
