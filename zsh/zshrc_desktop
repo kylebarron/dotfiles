@@ -164,18 +164,12 @@ function mdu() {
 # ---------------------------------------------------------------------
 # Other aliases
 
-alias scale-hdmi="xrandr --output HDMI-0 --scale 1.65x1.65"
-alias scale-dvi="xrandr --output DVI-I-1 --scale 1.65x1.65"
-alias scale="scale-hdmi && scale-dvi"
-alias dp-normal="xrandr --output DP-2 --rotate normal"
-alias dp-rotate="xrandr --output DP-2 --rotate left"
-alias rotate-dp=dp-rotate
-alias normal-dp=dp-normal
-
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
 fpath+=${ZDOTDIR:-~}/.zsh_functions
 eval "$("$HOME/.local/bin/mise" activate zsh)"
+
+export PATH="$HOME/.pixi/bin:$PATH"
 
 # Settings for this machine only, such as tokens, which stay out of this repo.
 if [[ -f ~/.zshrc.local ]]; then
