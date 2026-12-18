@@ -12,10 +12,8 @@ PROMPT='$(_user_host)${_current_dir}$(git_prompt_info)
 PROMPT2='%{$grey%}◀%{$reset_color%} '
 RPROMPT='$(_vi_status)%{$(echotc UP 1)%}$(git_remote_status) $(git_prompt_short_sha) ${_return_status} %{$white%}%T%{$(echotc DO 1)%}%{$reset_color%}'
 
-# Trim long paths:
-# https://github.com/wesbos/Cobalt2-iterm/issues/15
-local _current_dir="%{$green%}%{%$(( $COLUMNS - 51 ))<...<%0~%<<%}%{$reset_color%} "
-# local _current_dir="%{$green%}${${:-/${(j:/:)${(M)${(s:/:)${(D)PWD:h}}#(|.)[^.]}}/${PWD:t}}//\/~/\~}%{$reset_color%} "
+# The full path. In a narrow terminal, line 1 wraps.
+local _current_dir="%{$green%}%~%{$reset_color%} "
 local _return_status="%{$red%}%(?..×)%{$reset_color%}"
 
 function _user_host() {
